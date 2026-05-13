@@ -181,7 +181,7 @@
       if (!selectedPlan) { showStatus('Veuillez selectionner une offre.', 'error'); return; }
       var phone = document.getElementById('phoneInput').value.replace(/\s/g, '');
       if (phone.length < 9) { showStatus('Veuillez entrer un numero valide.', 'error'); return; }
-      var fullPhone = '+243' + phone;
+      var fullPhone = "243" + phone;
       var btn = document.getElementById('payBtn');
       btn.disabled = true;
       btn.querySelector('.btn-content').innerHTML = '<span class="spinner"></span> Traitement...';
