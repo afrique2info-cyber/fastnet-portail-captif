@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title id="title">Fast Net WiFi - Connexion</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="theme-color" content="#667eea" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  $(if chap-id)
+  <form name="sendin" action="$(link-login-only)" method="post">
+    <input type="hidden" name="username" />
+    <input type="hidden" name="password" />
+    <input type="hidden" name="dst" value="$(link-orig)" />
+    <input type="hidden" name="popup" value="true" />
+  </form>
+
+  <script type="text/javascript" src="md5.js"></script>
+  <script type="text/javascript">
+    function doLogin() {
+      document.sendin.username.value = document.login.username.value;
+      document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+      document.sendin.submit();
+      return false;
+    }
+  </script>
+  $(endif)
+
+  <div class="main">
+    <div class="card">
+
+      <!-- Logo -->
+      <div class="logo-icon">&#x26A1;</div>
+      <div class="brand">FAST NET</div>
+      <div class="brand-sub">WiFi &bull; Haut Debit</div>
+
+      <!-- Tabs: Voucher | Paiement Mobile -->
+      <div class="tabs">
+        <button id="tabVoucher" class="tab-btn active" onclick="switchTab('voucher')">&#x1F3AB; Voucher</button>
+        <button id="tabMomo" class="tab-btn" onclick="switchTab('momo')">&#x1F4B3; Mobile Money</button>
+      </div>
+
+      <!-- ===== Section Voucher ===== -->
+      <div id="voucherSection" class="voucher-section active">
+        <div id="infologin"></div>
+
+        <form autocomplete="off" name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+          <input type="hidden" name="dst" value="$(link-orig)" />
+          <input type="hidden" name="popup" value="true" />
+          <input class="voucher-input" name="username" type="text" value="$(username)" placeholder="Code Voucher" autocomplete="off" />
+          <input name="password" type="hidden" />
+          <button class="btn-primary" type="submit">
+            <span class="btn-content">&#x1F510; Se connecter</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- ===== Section Paiement Mobile ===== -->
+      <div id="momoSection" class="momo-section">
+
+        <h3>Acheter un forfait</h3>
+        <p class="subtitle">Choisissez votre offre et payez via Mobile Money</p>
+
+        <div class="payment-methods">
+          <span class="payment-method"><span class="dot orange"></span> Orange Money</span>
+          <span class="payment-method"><span class="dot m-pesa"></span> M-Pesa</span>
+          <span class="payment-method"><span class="dot airtel"></span> Airtel Money</span>
+        </div>
+
+        <!-- Offres -->
+        <div class="plans">
+          <div class="plan-card" data-plan="24h" data-price="1000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-info">
+              <div class="plan-name">24 Heures</div>
+              <div class="plan-desc">Internet illimite &bull; Vitesse max</div>
+            </div>
+            <div class="plan-price">1.000 <span class="currency">FC</span></div>
+          </div>
+          <div class="plan-card" data-plan="48h" data-price="2000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-info">
+              <div class="plan-name">48 Heures</div>
+              <div class="plan-desc">Internet illimite &bull; Vitesse max</div>
+            </div>
+            <div class="plan-price">2.000 <span class="currency">FC</span></div>
+          </div>
+          <div class="plan-card" data-plan="semaine" data-price="5000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-info">
+              <div class="plan-name">1 Semaine</div>
+              <div class="plan-desc">Internet illimite &bull; Vitesse max</div>
+            </div>
+            <div class="plan-price">5.000 <span class="currency">FC</span></div>
+          </div>
+          <div class="plan-card" data-plan="mois" data-price="20000" onclick="selectPlan(this)">
+            <div class="plan-radio"></div>
+            <div class="plan-info">
+              <div class="plan-name">1 Mois</div>
+              <div class="plan-desc">Internet illimite &bull; Vitesse max</div>
+            </div>
+            <div class="plan-price">20.000 <span class="currency">FC</span></div>
+          </div>
+        </div>
+
+        <!-- Telephone -->
+        <div class="input-group">
+          <label>Numero Mobile Money</label>
+          <div class="phone-input-wrapper">
+            <span class="country-code">+243</span>
+            <input type="tel" id="phoneInput" placeholder="89 925 5036" maxlength="10" inputmode="numeric" />
+          </div>
+        </div>
+
+        <!-- Bouton Payer -->
+        <button id="payBtn" class="btn-primary" onclick="payWithMomo()" disabled>
+          <span class="btn-content">&#x1F4B0; Payer avec Mobile Money</span>
+        </button>
+
+        <!-- Status -->
+        <div id="statusBox" class="status-box"></div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <p>Contact : +243 899 255 036</p>
+      <p style="margin-top:6px;">&copy; 2026 Fast Net WiFi</p>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    var selectedPlan = null;
+    var hostname = window.location.hostname;
+    document.getElementById('title').innerHTML = hostname + ' > Connexion';
+
+    function switchTab(tab) {
+      var tabV = document.getElementById('tabVoucher');
+      var tabM = document.getElementById('tabMomo');
+      var secV = document.getElementById('voucherSection');
+      var secM = document.getElementById('momoSection');
+      if (tab === 'voucher') {
+        tabV.classList.add('active'); tabM.classList.remove('active');
+        secV.classList.add('active'); secM.classList.remove('active');
+      } else {
+        tabM.classList.add('active'); tabV.classList.remove('active');
+        secM.classList.add('active'); secV.classList.remove('active');
+        document.getElementById('phoneInput').focus();
+      }
+    }
+
+    function selectPlan(el) {
+      document.querySelectorAll('.plan-card').forEach(function(c) { c.classList.remove('selected'); });
+      el.classList.add('selected');
+      selectedPlan = { name: el.getAttribute('data-plan'), price: parseInt(el.getAttribute('data-price')) };
+      checkPayReady();
+    }
+
+    function checkPayReady() {
+      var phone = document.getElementById('phoneInput').value.replace(/\s/g, '');
+      var btn = document.getElementById('payBtn');
+      if (selectedPlan && phone.length >= 9) {
+        btn.disabled = false;
+        btn.querySelector('.btn-content').innerHTML = '&#x1F4B0; Payer ' + selectedPlan.price.toLocaleString() + ' FC';
+      } else {
+        btn.disabled = true;
+        btn.querySelector('.btn-content').innerHTML = '&#x1F4B0; Payer avec Mobile Money';
+      }
+    }
+
+    document.getElementById('phoneInput').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '');
+      checkPayReady();
+    });
+
+    function payWithMomo() {
+      if (!selectedPlan) { showStatus('Veuillez selectionner une offre.', 'error'); return; }
+      var phone = document.getElementById('phoneInput').value.replace(/\s/g, '');
+      if (phone.length < 9) { showStatus('Veuillez entrer un numero valide.', 'error'); return; }
+      var fullPhone = '+243' + phone;
+      var btn = document.getElementById('payBtn');
+      btn.disabled = true;
+      btn.querySelector('.btn-content').innerHTML = '<span class="spinner"></span> Traitement...';
+      showStatus('Initialisation du paiement...', 'info');
+
+      var payload = {
+        service: 'PZIpSweYdE4e8BjM9LFbiUsHf77aGWIp',
+        phonenumber: fullPhone,
+        amount: selectedPlan.price,
+        country: 'CD',
+        currency: 'CDF',
+        locale: 'fr'
+      };
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://api.monetbil.com/payment/v1/placePayment', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('Accept', 'application/json');
+
+      xhr.onload = function() {
+        btn.disabled = false;
+        btn.querySelector('.btn-content').innerHTML = '&#x1F4B0; Payer ' + selectedPlan.price.toLocaleString() + ' FC';
+        try {
+          var resp = JSON.parse(xhr.responseText);
+          if (resp.success || resp.transaction) {
+            var ussd = resp.ussd_code || resp.ussd || '*924#';
+            showStatus(
+              '<strong>Paiement initie !</strong><br/>Composez <span class="ussd-code">' + ussd + '</span> sur votre telephone et confirmez le paiement de <strong>' + selectedPlan.price.toLocaleString() + ' FC</strong>.<br/><br/>Apres confirmation, votre code d\'acces vous sera envoye.',
+              'success'
+            );
+            if (resp.transaction) checkTransaction(resp.transaction);
+          } else {
+            showStatus('Erreur : ' + (resp.message || 'Reponse inattendue'), 'error');
+          }
+        } catch(e) { showStatus('Erreur de connexion au service de paiement.', 'error'); }
+      };
+      xhr.onerror = function() {
+        btn.disabled = false;
+        btn.querySelector('.btn-content').innerHTML = '&#x1F4B0; Payer ' + selectedPlan.price.toLocaleString() + ' FC';
+        showStatus('Erreur reseau. Verifiez votre connexion.', 'error');
+      };
+      xhr.send(JSON.stringify(payload));
+    }
+
+    function checkTransaction(transactionId) {
+      if (!transactionId) return;
+      var attempts = 0, maxAttempts = 30;
+      var interval = setInterval(function() {
+        attempts++;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://api.monetbil.com/payment/v1/checkPayment', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.onload = function() {
+          try {
+            var resp = JSON.parse(xhr.responseText);
+            if (resp.success && resp.paid) {
+              clearInterval(interval);
+              showStatus('&#x2705; <strong>Paiement confirme !</strong><br/>Votre code d\'acces vous a ete envoye par SMS.<br/>Utilisez-le dans l\'onglet Voucher.', 'success');
+            }
+          } catch(e) {}
+        };
+        xhr.send(JSON.stringify({ transaction: transactionId }));
+        if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          showStatus('Paiement en attente de confirmation sur votre telephone.', 'info');
+        }
+      }, 10000);
+    }
+
+    function showStatus(message, type) {
+      var box = document.getElementById('statusBox');
+      box.className = 'status-box show ' + (type || 'info');
+      box.innerHTML = message;
+    }
+
+    // Mode Voucher par defaut
+    var username = document.login ? document.login.username : null;
+    var password = document.login ? document.login.password : null;
+    if (username) {
+      username.focus();
+      username.placeholder = 'Code Voucher';
+      username.onkeyup = function() { this.value = this.value.toUpperCase(); if (password) password.value = this.value; };
+      var infologin = document.getElementById('infologin');
+      if (infologin) infologin.innerHTML = 'Entrez votre code voucher puis cliquez sur Se connecter.';
+    }
+
+    // Preselectionner premiere offre
+    var firstPlan = document.querySelector('.plan-card');
+    if (firstPlan) selectPlan(firstPlan);
+  </script>
+
+</body>
+</html>
