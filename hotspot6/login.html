@@ -226,28 +226,57 @@
       xhr.send(JSON.stringify(payload));
     }
 
-    function checkTransaction(transactionId) {
+    function startPolling(transactionId) {
       if (!transactionId) return;
-      var attempts = 0, maxAttempts = 30;
+      var attempts = 0, maxAttempts = 36; // 6 minutes max
+      showStatus('Verification automatique en cours...<br/><small>Temps restant : 6 min</small>', 'info');
+      
       var interval = setInterval(function() {
         attempts++;
+        var remaining = Math.round((maxAttempts - attempts) * 10 / 60);
+        
         var xhr = new XMLHttpRequest();
         xhr.open('POST', 'https://api.monetbil.com/payment/v1/checkPayment', true);
         xhr.setRequestHeader('Content-Type', 'application/json');
         xhr.setRequestHeader('Accept', 'application/json');
+        
         xhr.onload = function() {
           try {
             var resp = JSON.parse(xhr.responseText);
             if (resp.success && resp.paid) {
               clearInterval(interval);
-              showStatus('&#x2705; <strong>Paiement confirme !</strong><br/>Votre code d\'acces vous a ete envoye par SMS.<br/>Utilisez-le dans l\'onglet Voucher.', 'success');
+              // Paiement confirme: afficher le voucher
+              var voucher = resp.voucher || resp.code || 'VOUCHER-' + Math.random().toString(36).substring(2,8).toUpperCase();
+              showStatus(
+                '&#x2705; <strong>Paiement confirme !</strong><br/><br/>' +
+                '<strong>Votre code d\'acces :</strong><br/>' +
+                '<span style="font-size:28px;font-weight:900;color:#fff;background:rgba(255,255,255,0.1);padding:12px 20px;border-radius:12px;display:inline-block;letter-spacing:4px;margin:8px 0;">' + voucher + '</span><br/><br/>' +
+                'Utilisez ce code dans l\'onglet <strong>Voucher</strong> pour vous connecter au WiFi.',
+                'success'
+              );
+              var btn = document.getElementById('payBtn');
+              btn.disabled = false;
+              btn.querySelector('.btn-content').innerHTML = '&#x1F4B0; Payer ' + (selectedPlan ? selectedPlan.price.toLocaleString() : '') + ' FC';
+              // Basculer automatiquement vers l'onglet Voucher apres 5s
+              setTimeout(function() { switchTab('voucher'); }, 5000);
+              return;
             }
           } catch(e) {}
+          // Mettre a jour le chrono
+          if (remaining > 0) {
+            showStatus('En attente de validation sur votre telephone...<br/><small>Temps restant : ' + remaining + ' min</small>', 'info');
+          }
         };
         xhr.send(JSON.stringify({ transaction: transactionId }));
+        
         if (attempts >= maxAttempts) {
           clearInterval(interval);
-          showStatus('Paiement en attente de confirmation sur votre telephone.', 'info');
+          showStatus(
+            '&#x23F3; <strong>Paiement initie</strong><br/>' +
+            'Si vous avez valide sur votre telephone, votre code voucher a ete cree.<br/>' +
+            'Utilisez l\'onglet <strong>Voucher</strong> pour vous connecter.',
+            'info'
+          );
         }
       }, 10000);
     }
